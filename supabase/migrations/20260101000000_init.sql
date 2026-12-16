@@ -614,7 +614,7 @@ create or replace function public.mis_recomendaciones()
 returns table (first_name text, status text, created_at timestamptz, credited_at timestamptz)
 language sql stable security definer set search_path = public as $$
   select split_part(p.full_name, ' ', 1),
-         case when r.status = 'pendiente' then 'pendiente' else 'visita_sumada' end,
+         r.status,
          r.created_at, r.credited_at
     from public.referrals r join public.profiles p on p.id = r.referred_id
    where r.referrer_id = auth.uid()
