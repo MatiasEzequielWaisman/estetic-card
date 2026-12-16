@@ -49,5 +49,5 @@ describe('csv', () => {
 describe('whatsapp / colores', () => {
   it('arma el enlace con el mensaje codificado', () => expect(waLink('5491155551234', 'Hola ñandú')).toBe('https://wa.me/5491155551234?text=Hola%20%C3%B1and%C3%BA'));
   it('sin teléfono usa selector de contactos', () => expect(waLink(null, 'x')).toBe('https://wa.me/?text=x'));
-  it('deriva variables de tema', () => expect(themeVars('#C9A25F', '#D9A0A0')['--gold']).toBe('#C9A25F'));
+  it('deriva variables de tema', () => expect(themeVars('#D9A0E2', '#B57BD0')['--gold']).toBe('#D9A0E2'));
 });

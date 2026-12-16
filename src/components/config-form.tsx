@@ -51,7 +51,7 @@ export function ConfigForm({ s, legalDefaults }: { s: StudioSettings; legalDefau
           </div>
           {s.logo_url && (
             <label className="mt-2 flex min-h-[44px] items-center gap-2 text-sm">
-              <input type="checkbox" name="quitar_logo" className="h-5 w-5 accent-[#4A2F23]" /> Quitar el logo actual
+              <input type="checkbox" name="quitar_logo" className="h-5 w-5 accent-[#3E2349]" /> Quitar el logo actual
             </label>
           )}
         </Field>

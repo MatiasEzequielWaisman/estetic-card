@@ -15,14 +15,14 @@ export const isHex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
 
 /** Variables CSS derivadas de los dos colores del estudio. */
 export function themeVars(primary: string, accent: string): Record<string, string> {
-  const p = isHex(primary) ? primary : '#C9A25F';
-  const a = isHex(accent) ? accent : '#D9A0A0';
+  const p = isHex(primary) ? primary : '#D9A0E2';
+  const a = isHex(accent) ? accent : '#B57BD0';
   return {
     '--gold': p,
     '--gold-light': mix(p, '#FFFFFF', 0.55),
-    '--gold-dark': mix(p, '#3A2412', 0.35),
+    '--gold-dark': mix(p, '#2B1635', 0.35),
     '--rose': a,
     '--rose-soft': mix(a, '#FFFFFF', 0.6),
-    '--rose-deep': mix(a, '#4A2F23', 0.35),
+    '--rose-deep': mix(a, '#3E2349', 0.35),
   };
 }

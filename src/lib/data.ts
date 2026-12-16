@@ -8,10 +8,10 @@ import type { Profile, StudioSettings } from '@/lib/types';
 
 export const DEFAULT_SETTINGS: StudioSettings = {
   id: 1,
-  name: 'Estudio de pestañas',
-  logo_url: null,
-  color_primary: '#C9A25F',
-  color_accent: '#D9A0A0',
+  name: 'Aditi Estudio',
+  logo_url: '/brand/aditi-logo.png',
+  color_primary: '#D9A0E2',
+  color_accent: '#B57BD0',
   whatsapp: null,
   booking_url: null,
   visits_per_card: 6,

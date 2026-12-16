@@ -26,7 +26,7 @@ export function ProfileForm({ defaults }: { defaults: { full_name: string; phone
         <input id="birthday" name="birthday" defaultValue={defaults.birthday} className="input" type="date" autoComplete="bday" />
       </Field>
       <label className="flex items-start gap-3 rounded-2xl bg-beige/70 p-4 text-sm">
-        <input type="checkbox" name="promos" defaultChecked={defaults.accepts_promos} className="mt-0.5 h-6 w-6 shrink-0 accent-[#4A2F23]" />
+        <input type="checkbox" name="promos" defaultChecked={defaults.accepts_promos} className="mt-0.5 h-6 w-6 shrink-0 accent-[#3E2349]" />
         <span>Quiero recibir promociones y recordatorios por WhatsApp.</span>
       </label>
       <SubmitButton pendingText="Guardando…">Guardar cambios</SubmitButton>

@@ -21,7 +21,7 @@ export function EditClientForm({ profileId, defaults }: { profileId: string; def
       <Field label="Nombre y apellido" htmlFor="e_name" error={fe.full_name}><input id="e_name" name="full_name" defaultValue={defaults.full_name} className="input" required /></Field>
       <Field label="WhatsApp" htmlFor="e_phone" error={fe.phone}><input id="e_phone" name="phone" defaultValue={defaults.phone} className="input" type="tel" inputMode="tel" required /></Field>
       <Field label="Cumpleaños" htmlFor="e_bday" error={fe.birthday}><input id="e_bday" name="birthday" defaultValue={defaults.birthday} className="input" type="date" /></Field>
-      <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="promos" defaultChecked={defaults.accepts_promos} className="mt-0.5 h-6 w-6 accent-[#4A2F23]" /><span>Acepta promociones y recordatorios por WhatsApp</span></label>
+      <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="promos" defaultChecked={defaults.accepts_promos} className="mt-0.5 h-6 w-6 accent-[#3E2349]" /><span>Acepta promociones y recordatorios por WhatsApp</span></label>
       <SubmitButton pendingText="Guardando…">Guardar datos</SubmitButton>
     </form>
   );
@@ -38,9 +38,9 @@ export function NewClientForm() {
       <Field label="Email" htmlFor="n_email" hint="Con este email entra a su tarjeta (le llega un código)." error={fe.email}><input id="n_email" name="email" className="input" type="email" inputMode="email" required /></Field>
       <Field label="Cumpleaños (opcional)" htmlFor="n_bday" error={fe.birthday}><input id="n_bday" name="birthday" className="input" type="date" /></Field>
       <div className="space-y-3 rounded-2xl bg-beige/70 p-4">
-        <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="terms" className="mt-0.5 h-6 w-6 shrink-0 accent-[#4A2F23]" /><span>La clienta aceptó los términos y la política de privacidad.</span></label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="terms" className="mt-0.5 h-6 w-6 shrink-0 accent-[#3E2349]" /><span>La clienta aceptó los términos y la política de privacidad.</span></label>
         {fe.terms && <p role="alert" className="text-sm font-semibold text-danger">{fe.terms}</p>}
-        <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="promos" className="mt-0.5 h-6 w-6 shrink-0 accent-[#4A2F23]" /><span>Aceptó recibir promociones por WhatsApp.</span></label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="promos" className="mt-0.5 h-6 w-6 shrink-0 accent-[#3E2349]" /><span>Aceptó recibir promociones por WhatsApp.</span></label>
       </div>
       <SubmitButton pendingText="Creando…">Crear clienta</SubmitButton>
     </form>
