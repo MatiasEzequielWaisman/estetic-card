@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --gold: #c9a25f;
-  --gold-light: #e8d3a8;
-  --gold-dark: #9c7634;
-  --rose: #d9a0a0;
-  --rose-soft: #f0d9d9;
-  --rose-deep: #9a6464;
+  --gold: #D9A0E2;
+  --gold-light: #EFCFF3;
+  --gold-dark: #9B6AA8;
+  --rose: #B57BD0;
+  --rose-soft: #E9D7F1;
+  --rose-deep: #7A4F92;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-cream text-brown font-sans antialiased;
-    background-image: radial-gradient(circle at 20% -10%, #fff8ea 0, transparent 45%), radial-gradient(circle at 100% 10%, #f4e4cf 0, transparent 40%);
+    background-image: radial-gradient(circle at 20% -10%, #FDF7FF 0, transparent 45%), radial-gradient(circle at 100% 10%, #F1DFF6 0, transparent 40%);
     background-attachment: fixed;
     padding-bottom: env(safe-area-inset-bottom);
   }

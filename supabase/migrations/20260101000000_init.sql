@@ -11,10 +11,10 @@ create extension if not exists pgcrypto with schema extensions;
 
 create table public.studio_settings (
   id smallint primary key default 1 check (id = 1),
-  name text not null default 'Mi estudio de pestañas' check (length(trim(name)) between 1 and 80),
+  name text not null default 'Aditi Estudio' check (length(trim(name)) between 1 and 80),
   logo_url text,
-  color_primary text not null default '#C9A25F' check (color_primary ~ '^#[0-9a-fA-F]{6}$'),
-  color_accent text not null default '#D9A0A0' check (color_accent ~ '^#[0-9a-fA-F]{6}$'),
+  color_primary text not null default '#D9A0E2' check (color_primary ~ '^#[0-9a-fA-F]{6}$'),
+  color_accent text not null default '#B57BD0' check (color_accent ~ '^#[0-9a-fA-F]{6}$'),
   whatsapp text check (whatsapp is null or whatsapp ~ '^[0-9]{10,15}$'),
   booking_url text check (booking_url is null or booking_url ~* '^https?://'),
   visits_per_card int not null default 6 check (visits_per_card between 3 and 20),
@@ -549,7 +549,7 @@ begin
        and v_today - lv.lv >= s.reminder_days
   )
   select b.id, b.full_name, b.phone, b.lv, (v_today - b.lv)::int, b.sent_at,
-         (b.sent_on = v_today)
+         coalesce(b.sent_on = v_today, false)
     from base b
    where b.sent_at is null
       or b.sent_on <= b.lv                          -- el recordatorio fue antes de su última visita

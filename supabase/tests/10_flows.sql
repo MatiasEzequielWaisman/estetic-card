@@ -217,6 +217,8 @@ select t.sum_back('00000000-0000-0000-0000-0000000000c3', 30);
 select t.as_user('00000000-0000-0000-0000-0000000000ad');
 select t.ok((select count(*) from public.clientas_para_recordar() where full_name = 'Lola Vega') = 1, 'Lola (25 días, acepta promos) figura');
 select t.ok((select count(*) from public.clientas_para_recordar() where full_name in ('Mica Paz', 'Nora Gil')) = 0, 'Mica (10 días) y Nora (no acepta promos) no figuran');
+select t.ok((public.resumen_admin() ->> 'para_recordar')::int = (select count(*) from public.clientas_para_recordar() where not sent_today), 'el resumen cuenta a las clientas por recordar (aun sin recordatorio previo)');
+select t.ok((public.resumen_admin() ->> 'para_recordar')::int >= 1, 'el resumen muestra al menos a Lola por recordar');
 select t.ok((select days_since from public.clientas_para_recordar() where full_name = 'Lola Vega') = 25, 'días desde la última visita correctos');
 select public.marcar_recordatorio_enviado('00000000-0000-0000-0000-0000000000c1', 'Hola Lola');
 select t.ok((select sent_today from public.clientas_para_recordar() where full_name = 'Lola Vega') = true, 'enviado hoy: sigue visible con marca');

@@ -6,10 +6,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: '#FBF6EE',
-        beige: '#F1E6D3',
-        sand: '#E6D6BC',
-        brown: { DEFAULT: '#4A2F23', soft: '#7A5A4A', deep: '#33201A' },
+        cream: '#FBF7FC',
+        beige: '#F3E8F6',
+        sand: '#E4D2EC',
+        brown: { DEFAULT: '#3E2349', soft: '#6F5880', deep: '#2B1635' },
         rose: { DEFAULT: 'var(--rose)', soft: 'var(--rose-soft)', deep: 'var(--rose-deep)' },
         gold: { DEFAULT: 'var(--gold)', light: 'var(--gold-light)', dark: 'var(--gold-dark)' },
         prize: { DEFAULT: '#25794B', soft: '#DDF0E4' },
@@ -17,8 +17,8 @@ const config: Config = {
       },
       fontFamily: { sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'] },
       boxShadow: {
-        card: '0 18px 40px -18px rgba(74,47,35,.45), 0 2px 6px rgba(74,47,35,.12)',
-        soft: '0 6px 20px -10px rgba(74,47,35,.35)',
+        card: '0 18px 40px -18px rgba(62,35,73,.45), 0 2px 6px rgba(62,35,73,.12)',
+        soft: '0 6px 20px -10px rgba(62,35,73,.35)',
       },
       keyframes: {
         pop: { '0%': { transform: 'scale(.3)', opacity: '0' }, '60%': { transform: 'scale(1.18)', opacity: '1' }, '100%': { transform: 'scale(1)' } },
