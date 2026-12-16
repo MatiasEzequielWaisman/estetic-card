@@ -1,0 +1,10 @@
+/** Escapa una celda CSV y neutraliza fórmulas (=, +, -, @) para que Excel no las ejecute. */
+export function csvCell(value: unknown): string {
+  let s = value === null || value === undefined ? '' : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+export function toCsv(rows: unknown[][]): string {
+  // BOM para que Excel respete los acentos.
+  return '﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
