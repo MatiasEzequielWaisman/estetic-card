@@ -1,5 +1,6 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { deshacerVisita } from '@/app/actions/admin';
 import { formatDayShort, formatDateTime } from '@/lib/format';
 import { Alert } from './ui';
@@ -20,9 +21,10 @@ export interface VisitRow {
 const LABEL = { normal: 'Relleno', bonus: 'Visita extra (recomendación)', premio: 'Relleno gratis canjeado' } as const;
 
 export function VisitList({ profileId, rows }: { profileId: string; rows: VisitRow[] }) {
+  const router = useRouter();
   const [target, setTarget] = useState<VisitRow | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
 
   return (
     <div className="space-y-2">
@@ -54,14 +56,20 @@ export function VisitList({ profileId, rows }: { profileId: string; rows: VisitR
         title="¿Deshacer esta visita?"
         confirmLabel="Sí, deshacer"
         onCancel={() => setTarget(null)}
-        onConfirm={() =>
-          target &&
-          start(async () => {
+        onConfirm={async () => {
+          if (!target) return;
+          setPending(true);
+          try {
             const res = await deshacerVisita(target.id, profileId);
-            setTarget(null);
             if (!res.ok) setError(res.error);
-          })
-        }
+            else router.refresh();
+          } catch {
+            setError('No pudimos conectarnos. Probá de nuevo.');
+          } finally {
+            setTarget(null);
+            setPending(false);
+          }
+        }}
       >
         Queda registrado quién la deshizo y cuándo. La visita no se borra: se marca como deshecha.
       </ConfirmDialog>

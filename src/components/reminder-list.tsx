@@ -1,6 +1,6 @@
 'use client';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
 import { registrarEnvio, guardarPlantilla } from '@/app/actions/admin';
 import { waLink } from '@/lib/whatsapp/link';
 import { renderTemplate } from '@/lib/message';
@@ -22,16 +22,20 @@ export interface ReminderItem {
 export function ReminderList({ items, template, link, studio, benefit, channel }: { items: ReminderItem[]; template: string; link: string; studio: string; benefit: string; channel: 'link' | 'api' }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
-  const [, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const msg = (name: string) => renderTemplate(template, { nombre: name, link, beneficio: benefit, estudio: studio });
 
   async function mark(it: ReminderItem) {
     setBusy(it.id);
-    const res = await registrarEnvio(it.id, msg(it.full_name));
-    setBusy(null);
-    if (!res.ok) setError(res.error);
-    else start(() => router.refresh());
+    try {
+      const res = await registrarEnvio(it.id, msg(it.full_name)); // revalida la página: pasa a "Enviados hoy"
+      if (!res.ok) setError(res.error);
+      else router.refresh();
+    } catch {
+      setError('No pudimos marcar el envío. Revisá tu internet.');
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
@@ -67,9 +71,10 @@ export function ReminderList({ items, template, link, studio, benefit, channel }
 }
 
 export function TemplateEditor({ template, link, studio, benefit }: { template: string; link: string; studio: string; benefit: string }) {
+  const router = useRouter();
   const [text, setText] = useState(template);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
   return (
     <details className="panel group">
       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between font-extrabold">
@@ -81,10 +86,14 @@ export function TemplateEditor({ template, link, studio, benefit }: { template: 
         onSubmit={(e) => {
           e.preventDefault();
           setMsg(null);
-          start(async () => {
-            const r = await guardarPlantilla(text);
-            setMsg({ ok: r.ok, text: r.ok ? (r.message ?? 'Guardado') : r.error });
-          });
+          setPending(true);
+          guardarPlantilla(text)
+            .then((r) => {
+              setMsg({ ok: r.ok, text: r.ok ? (r.message ?? 'Guardado') : r.error });
+              if (r.ok) router.refresh();
+            })
+            .catch(() => setMsg({ ok: false, text: 'No pudimos guardar. Probá de nuevo.' }))
+            .finally(() => setPending(false));
         }}
       >
         <label htmlFor="tpl" className="sr-only">Mensaje de recordatorio</label>

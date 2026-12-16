@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -28,10 +27,8 @@ async function guarded<T>(fn: (ctx: Awaited<ReturnType<typeof adminContext>>) =>
   }
 }
 
-function refresh(profileId?: string) {
-  revalidatePath('/admin', 'layout');
-  if (profileId) revalidatePath(`/admin/clientas/${profileId}`);
-}
+/** Las pantallas se actualizan con router.refresh() desde el cliente (más estable que revalidatePath dentro de la acción). */
+function refresh(_profileId?: string) {}
 
 // ---------- Visitas ----------
 
@@ -132,7 +129,7 @@ export async function actualizarClienta(profileId: string, _prev: FormState, for
 
 const altaSchema = clientaSchema.extend({
   email: z.string().trim().toLowerCase().email('Revisá el email'),
-  terms: z.string().optional().refine((v) => v === 'on', 'Confirmá que aceptó los términos y la privacidad'),
+  terms: z.string().optional(),
 });
 
 /** Alta manual: crea la cuenta ya confirmada. La clienta entra después con un código a su email. */
@@ -140,7 +137,8 @@ export async function crearClienta(_prev: FormState, formData: FormData): Promis
   const ctx = await guarded(async (c) => c);
   if ('ok' in ctx) return { error: ctx.error };
   const parsed = altaSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { fieldErrors: zodErrors(parsed.error) };
+  const termsError: Record<string, string> = formData.get('terms') === 'on' ? {} : { terms: 'Confirmá que aceptó los términos y la política de privacidad' };
+  if (!parsed.success || termsError.terms) return { fieldErrors: { ...(parsed.success ? {} : zodErrors(parsed.error)), ...termsError } };
   const phone = normalizePhone(parsed.data.phone);
   if (!phone) return { fieldErrors: { phone: 'Revisá el número: código de área + número, sin 0 ni 15.' } };
 
@@ -242,7 +240,6 @@ export async function guardarConfiguracion(_prev: FormState, formData: FormData)
   const { error } = await ctx.supabase.from('studio_settings').update(patch).eq('id', 1);
   if (error) return { error: 'No pudimos guardar la configuración.' };
   await ctx.supabase.rpc('log_audit', { p_action: 'configuracion_editada', p_details: { campos: Object.keys(patch).filter((k) => k !== 'updated_by') } });
-  revalidatePath('/', 'layout');
   return { ok: true, message: 'Configuración guardada' };
 }
 
@@ -256,7 +253,6 @@ export async function guardarPlantilla(template: string): Promise<ActionResult> 
     const { error } = await supabase.from('studio_settings').update({ reminder_template: t, updated_by: profile.id }).eq('id', 1);
     if (error) return fail('No pudimos guardar el mensaje.');
     await supabase.rpc('log_audit', { p_action: 'mensaje_recordatorio_editado' });
-    revalidatePath('/admin/recordatorios');
     return { ok: true as const, message: 'Mensaje guardado' };
   });
 }
@@ -265,7 +261,6 @@ export async function registrarEnvio(profileId: string, message: string): Promis
   return guarded(async ({ supabase }) => {
     const { error } = await supabase.rpc('marcar_recordatorio_enviado', { p_profile: profileId, p_message: message });
     if (error) return fail(friendlyError(error.message));
-    revalidatePath('/admin', 'layout');
     return { ok: true as const };
   });
 }

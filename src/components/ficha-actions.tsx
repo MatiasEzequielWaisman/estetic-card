@@ -1,5 +1,6 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { sumarVisita, canjearPremio } from '@/app/actions/admin';
 import { Alert, btn } from './ui';
 import { ConfirmDialog } from './confirm-dialog';
@@ -8,16 +9,19 @@ import { GiftIcon, PlusIcon, Spinner } from './icons';
 type Step = null | { kind: 'sumar' | 'canjear'; force: boolean };
 
 export function FichaActions({ profileId, firstName, status, rewardName }: { profileId: string; firstName: string; status: 'activa' | 'completa'; rewardName: string }) {
+  const router = useRouter();
   const [step, setStep] = useState<Step>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  function run(kind: 'sumar' | 'canjear', force: boolean) {
-    start(async () => {
+  async function run(kind: 'sumar' | 'canjear', force: boolean) {
+    setPending(true);
+    try {
       const res = kind === 'sumar' ? await sumarVisita(profileId, force) : await canjearPremio(profileId, force);
       if (res.ok) {
         setStep(null);
         setMsg({ ok: true, text: res.message ?? 'Listo' });
+        router.refresh();
       } else if (res.code === 'MISMO_DIA') {
         // Segunda suma el mismo día: solo con confirmación explícita.
         setStep({ kind, force: true });
@@ -25,7 +29,12 @@ export function FichaActions({ profileId, firstName, status, rewardName }: { pro
         setStep(null);
         setMsg({ ok: false, text: res.error });
       }
-    });
+    } catch {
+      setStep(null);
+      setMsg({ ok: false, text: 'No pudimos conectarnos. Revisá tu internet y probá de nuevo.' });
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -53,7 +62,7 @@ export function FichaActions({ profileId, firstName, status, rewardName }: { pro
               : `¿Sumar +1 relleno a ${firstName}?`
         }
         confirmLabel={step?.force ? 'Sí, sumar de todos modos' : step?.kind === 'canjear' ? 'Canjear y abrir tarjeta nueva' : 'Confirmar +1 relleno'}
-        onConfirm={() => step && run(step.kind, step.force)}
+        onConfirm={() => step && void run(step.kind, step.force)}
         onCancel={() => setStep(null)}
       >
         {step?.force

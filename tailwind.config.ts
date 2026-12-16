@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
+  safelist: ['btn-primary', 'btn-rose', 'btn-gold', 'btn-ghost', 'btn-prize', 'btn-danger', 'btn-sm'],
   theme: {
     extend: {
       colors: {

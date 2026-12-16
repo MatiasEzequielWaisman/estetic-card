@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 import { isConfigured } from '@/lib/env';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   if (!isConfigured()) return NextResponse.next();
   return updateSession(request);
 }

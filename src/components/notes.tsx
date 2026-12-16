@@ -1,14 +1,32 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { agregarNota, borrarNota } from '@/app/actions/admin';
 import { formatDateTime } from '@/lib/format';
 import { Alert, btn } from './ui';
 import { Spinner } from './icons';
 
 export function Notes({ profileId, notes }: { profileId: string; notes: { id: string; body: string; created_at: string }[] }) {
+  const router = useRouter();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
+  async function guard(fn: () => Promise<{ ok: boolean; error?: string }>, onOk?: () => void) {
+    setPending(true);
+    setError(null);
+    try {
+      const r = await fn();
+      if (r.ok) {
+        onOk?.();
+        router.refresh();
+      }
+      else setError(r.error ?? 'No pudimos guardar.');
+    } catch {
+      setError('No pudimos conectarnos. Probá de nuevo.');
+    } finally {
+      setPending(false);
+    }
+  }
   return (
     <div className="space-y-3">
       {error && <Alert>{error}</Alert>}
@@ -16,12 +34,7 @@ export function Notes({ profileId, notes }: { profileId: string; notes: { id: st
         className="space-y-2"
         onSubmit={(e) => {
           e.preventDefault();
-          setError(null);
-          start(async () => {
-            const r = await agregarNota(profileId, text);
-            if (r.ok) setText('');
-            else setError(r.error);
-          });
+          void guard(() => agregarNota(profileId, text) as Promise<{ ok: boolean; error?: string }>, () => setText(''));
         }}
       >
         <label htmlFor="nota" className="sr-only">Nueva nota</label>
@@ -40,7 +53,7 @@ export function Notes({ profileId, notes }: { profileId: string; notes: { id: st
                 <p className="whitespace-pre-wrap text-sm">{n.body}</p>
                 <p className="mt-1 text-xs text-brown-soft">{formatDateTime(n.created_at)}</p>
               </div>
-              <button onClick={() => start(async () => { const r = await borrarNota(n.id, profileId); if (!r.ok) setError(r.error); })} className="min-h-[44px] min-w-[44px] text-sm font-bold text-danger" aria-label="Borrar nota">
+              <button onClick={() => void guard(() => borrarNota(n.id, profileId) as Promise<{ ok: boolean; error?: string }>)} className="min-h-[44px] min-w-[44px] text-sm font-bold text-danger" aria-label="Borrar nota">
                 Borrar
               </button>
             </li>

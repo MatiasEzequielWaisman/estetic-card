@@ -33,7 +33,7 @@ const registroSchema = z.object({
     .trim()
     .optional()
     .refine((v) => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '1920-01-01' && v <= new Date().toISOString().slice(0, 10)), 'Revisá la fecha'),
-  terms: z.string().optional().refine((v) => v === 'on', 'Tenés que aceptar los términos y la privacidad'),
+  terms: z.string().optional(),
   promos: z.string().optional(),
   ref: z.string().trim().max(20).optional(),
 });
@@ -42,11 +42,11 @@ const registroSchema = z.object({
 export async function registrar(_prev: AuthState, formData: FormData): Promise<AuthState> {
   if (!isConfigured() || !hasServiceRole()) return { step: 'form', error: SIN_CONFIG };
   const parsed = registroSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
-    return { step: 'form', fieldErrors };
-  }
+  const fieldErrors: Record<string, string> = {};
+  if (!parsed.success) for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+  // Los términos son obligatorios: se chequean aparte porque un checkbox destildado no llega en el formulario.
+  if (formData.get('terms') !== 'on') fieldErrors.terms = 'Tenés que aceptar los términos y la política de privacidad';
+  if (!parsed.success || Object.keys(fieldErrors).length) return { step: 'form', fieldErrors };
   const v = parsed.data;
   const phone = normalizePhone(v.phone);
   if (!phone) return { step: 'form', fieldErrors: { phone: 'Revisá el número: código de área + número, sin 0 ni 15.' } };

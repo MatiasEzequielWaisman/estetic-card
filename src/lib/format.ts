@@ -39,3 +39,6 @@ export function nextRefillDate(lastVisitISO: string | null, days: number, today 
   const date = addDays(lastVisitISO, days);
   return { date, overdue: date < today };
 }
+
+/** Mayúscula solo en la primera letra (CSS `capitalize` pondría "De" en cada palabra). */
+export const cap = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);

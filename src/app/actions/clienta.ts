@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { normalizePhone } from '@/lib/phone';
@@ -47,6 +46,5 @@ export async function guardarPerfil(_prev: PerfilState, formData: FormData): Pro
     if (error.code === '23505') return { fieldErrors: { phone: 'Ese WhatsApp ya está registrado en otra cuenta.' } };
     return { error: 'No pudimos guardar los cambios. Probá de nuevo.' };
   }
-  revalidatePath('/', 'layout');
   return { ok: true };
 }

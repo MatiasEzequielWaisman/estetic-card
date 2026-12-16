@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin, getSettings } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { auditLabel } from '@/lib/audit';
-import { firstName, formatDateTime, formatDayFromTs, formatDayShort, nextRefillDate, formatDayLong } from '@/lib/format';
+import { cap, firstName, formatDateTime, formatDayFromTs, formatDayShort, nextRefillDate, formatDayLong } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
 import { waLink } from '@/lib/whatsapp/link';
 import { Badge, EmptyState } from '@/components/ui';
@@ -122,7 +122,7 @@ export default async function Ficha({ params }: { params: Promise<{ id: string }
         </div>
         <div className="panel !p-4">
           <p className="text-xs font-bold uppercase text-brown-soft">Próximo relleno</p>
-          <p className="font-extrabold capitalize">{next ? formatDayLong(next.date) : '—'}</p>
+          <p className="font-extrabold">{next ? cap(formatDayLong(next.date)) : '—'}</p>
         </div>
       </div>
 

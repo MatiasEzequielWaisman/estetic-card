@@ -1,5 +1,6 @@
 'use client';
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { actualizarClienta, crearClienta, type FormState } from '@/app/actions/admin';
 import { SubmitButton } from './submit-button';
 import { Alert, Field } from './ui';
@@ -7,7 +8,11 @@ import { Alert, Field } from './ui';
 interface Defaults { full_name: string; phone: string; birthday: string; accepts_promos: boolean; email?: string }
 
 export function EditClientForm({ profileId, defaults }: { profileId: string; defaults: Defaults }) {
+  const router = useRouter();
   const [state, action] = useActionState<FormState, FormData>(actualizarClienta.bind(null, profileId), {});
+  useEffect(() => {
+    if (state.ok) router.refresh();
+  }, [state, router]);
   const fe = state.fieldErrors ?? {};
   return (
     <form action={action} className="space-y-4" noValidate>

@@ -2,8 +2,17 @@ import type { ReactNode } from 'react';
 import { CheckIcon } from './icons';
 
 type Variant = 'primary' | 'rose' | 'gold' | 'ghost' | 'prize' | 'danger';
+// Nombres completos (no armados con template strings) para que Tailwind no los elimine al compilar.
+const VARIANT_CLASS: Record<Variant, string> = {
+  primary: 'btn-primary',
+  rose: 'btn-rose',
+  gold: 'btn-gold',
+  ghost: 'btn-ghost',
+  prize: 'btn-prize',
+  danger: 'btn-danger',
+};
 export function btn(variant: Variant = 'primary', opts: { sm?: boolean; full?: boolean } = {}) {
-  return ['btn', `btn-${variant}`, opts.sm ? 'btn-sm' : '', opts.full ? 'w-full' : ''].filter(Boolean).join(' ');
+  return ['btn', VARIANT_CLASS[variant], opts.sm ? 'btn-sm' : '', opts.full ? 'w-full' : ''].filter(Boolean).join(' ');
 }
 
 export function Brand({ name, logoUrl, size = 40 }: { name: string; logoUrl: string | null; size?: number }) {

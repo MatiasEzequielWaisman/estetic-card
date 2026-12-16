@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { requireAdmin } from '@/lib/data';
+import { requireAdmin, getSettings } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { auditLabel } from '@/lib/audit';
 import { formatDateTime } from '@/lib/format';
-import { EmptyState, PageTitle, Stat, btn } from '@/components/ui';
+import { Alert, EmptyState, PageTitle, Stat, btn } from '@/components/ui';
 import { ScanIcon } from '@/components/icons';
 import type { AuditEntry } from '@/lib/types';
 
@@ -20,6 +20,7 @@ interface Resumen {
 
 export default async function AdminHome() {
   const admin = await requireAdmin();
+  const settings = await getSettings();
   const supabase = await createClient();
   const [{ data: resumen, error }, { data: audit }] = await Promise.all([
     supabase.rpc('resumen_admin'),
@@ -36,6 +37,12 @@ export default async function AdminHome() {
   return (
     <div className="space-y-6">
       <PageTitle sub="Así viene el estudio.">Hola, {admin.full_name.split(' ')[0]}</PageTitle>
+      {!settings.whatsapp && !settings.booking_url && (
+        <Alert kind="info">
+          Todavía no cargaste el WhatsApp ni un link de reservas: el botón “Reservar relleno” de las clientas no tiene a dónde ir.{' '}
+          <Link href="/admin/configuracion" className="underline">Completar ahora</Link>
+        </Alert>
+      )}
       <Link href="/admin/sumar" className={`${btn('primary', { full: true })} !min-h-[64px] text-lg`}>
         <ScanIcon /> Sumar un relleno
       </Link>

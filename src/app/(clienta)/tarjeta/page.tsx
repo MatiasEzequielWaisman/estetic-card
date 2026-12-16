@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { requireProfile, getSettings, getSiteUrl, bookingLink } from '@/lib/data';
 import { createClient } from '@/lib/supabase/server';
 import { qrSvg } from '@/lib/qr';
-import { firstName, formatDayLong, formatDayShort, formatDayFromTs, nextRefillDate } from '@/lib/format';
+import { cap, firstName, formatDayLong, formatDayShort, formatDayFromTs, nextRefillDate } from '@/lib/format';
 import { waLink } from '@/lib/whatsapp/link';
 import { LoyaltyCard } from '@/components/loyalty-card';
 import { InstallHelp } from '@/components/install-help';
@@ -83,7 +83,7 @@ export default async function Tarjeta() {
           <h2 className="text-base">Tu próximo relleno</h2>
           {next ? (
             <>
-              <p className="mt-0.5 text-lg font-extrabold capitalize">{formatDayLong(next.date)}</p>
+              <p className="mt-0.5 text-lg font-extrabold">{cap(formatDayLong(next.date))}</p>
               <p className="text-sm text-brown-soft">{next.overdue ? 'Ya es momento de reservar tu relleno.' : `Sugerido: ${s.reminder_days} días después de tu última visita.`}</p>
             </>
           ) : (

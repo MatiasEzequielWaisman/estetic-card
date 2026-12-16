@@ -1,5 +1,6 @@
 'use client';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { guardarConfiguracion, type FormState } from '@/app/actions/admin';
 import { themeVars } from '@/lib/colors';
 import { formatPhone } from '@/lib/phone';
@@ -21,7 +22,11 @@ function Section({ title, children, hint }: { title: string; children: React.Rea
 }
 
 export function ConfigForm({ s, legalDefaults }: { s: StudioSettings; legalDefaults: { terms: string; privacy: string } }) {
+  const router = useRouter();
   const [state, action] = useActionState<FormState, FormData>(guardarConfiguracion, {});
+  useEffect(() => {
+    if (state.ok) router.refresh();
+  }, [state, router]);
   const [primary, setPrimary] = useState(s.color_primary);
   const [accent, setAccent] = useState(s.color_accent);
   const fe = state.fieldErrors ?? {};
