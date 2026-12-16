@@ -549,7 +549,7 @@ begin
        and v_today - lv.lv >= s.reminder_days
   )
   select b.id, b.full_name, b.phone, b.lv, (v_today - b.lv)::int, b.sent_at,
-         (b.sent_on = v_today)
+         coalesce(b.sent_on = v_today, false)
     from base b
    where b.sent_at is null
       or b.sent_on <= b.lv                          -- el recordatorio fue antes de su última visita
