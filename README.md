@@ -50,6 +50,16 @@ O pegá en el SQL Editor de Supabase: `supabase/migrations/20260101000000_init.s
 3. **Authentication → URL Configuration**: poné tu dominio como *Site URL*.
 4. Configurá un **SMTP propio** (Resend, Brevo, etc.). El SMTP incluido en Supabase tiene un límite muy bajo de emails por hora y no sirve para producción.
 
+### Modo de prueba (sin email)
+
+Para probar la app sin configurar SMTP ni plantillas de email, agregá a `.env.local`:
+
+```bash
+TEST_LOGIN=1
+```
+
+Con eso, `/ingresar` y `/unirme` te dejan entrar solo con el email, sin código, y se muestra un aviso en pantalla. Sirve para probar con la administradora y con varias clientas. **No lo actives en el sitio definitivo**: cualquiera que sepa el email de una cuenta podría entrar con ella. Para pasar a producción, sacá la variable y configurá el SMTP y las plantillas con `{{ .Token }}` (paso 2).
+
 ### 3. Crear la primera administradora
 
 Las cuentas nuevas siempre nacen como `clienta`; el rol admin solo se asigna con la clave de servicio o por SQL.
