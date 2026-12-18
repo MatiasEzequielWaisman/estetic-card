@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isConfigured, hasServiceRole } from '@/lib/env';
 import { normalizePhone } from '@/lib/phone';
 import { findDuplicates, clearStaleUnconfirmed } from '@/lib/registration';
+import { testLoginEnabled, testSignIn } from '@/lib/test-login';
 
 export interface AuthState {
   step: 'form' | 'code';
@@ -57,6 +58,11 @@ export async function registrar(_prev: AuthState, formData: FormData): Promise<A
 
   // Ya tiene cuenta con ese email → es un ingreso, no un registro.
   if (dup.emailTaken) {
+    if (testLoginEnabled()) {
+      const t = await testSignIn(v.email);
+      if (!t.ok) return { step: 'form', error: t.error };
+      redirect(t.role === 'admin' ? '/admin' : '/tarjeta');
+    }
     const { error } = await supabase.auth.signInWithOtp({ email: v.email, options: { shouldCreateUser: false } });
     if (error) return { step: 'form', error: otpError(error.message) };
     return { step: 'code', email: v.email, existing: true };
@@ -70,6 +76,20 @@ export async function registrar(_prev: AuthState, formData: FormData): Promise<A
   if (v.ref) {
     const { data: referrer } = await admin.from('profiles').select('id, email, phone').eq('referral_code', v.ref.toUpperCase()).maybeSingle();
     if (referrer && referrer.email.toLowerCase() !== v.email && referrer.phone !== phone) ref = v.ref.toUpperCase();
+  }
+
+  const meta = {
+    full_name: v.full_name,
+    phone,
+    birthday: v.birthday || null,
+    accepts_promos: v.promos === 'on' ? 'true' : 'false',
+    accepted_terms: 'true',
+    ref: ref ?? null,
+  };
+  if (testLoginEnabled()) {
+    const t = await testSignIn(v.email, { data: meta });
+    if (!t.ok) return { step: 'form', error: t.error };
+    redirect('/tarjeta');
   }
 
   const stale = await clearStaleUnconfirmed(admin, v.email);
@@ -98,6 +118,11 @@ export async function pedirCodigo(_prev: AuthState, formData: FormData): Promise
   if (!isConfigured()) return { step: 'form', error: SIN_CONFIG };
   const email = emailSchema.safeParse(formData.get('email'));
   if (!email.success) return { step: 'form', fieldErrors: { email: email.error.issues[0].message } };
+  if (testLoginEnabled()) {
+    const t = await testSignIn(email.data);
+    if (!t.ok) return { step: 'form', error: t.error };
+    redirect(safeNext((formData.get('next') as string | null) || null, t.role === 'admin'));
+  }
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({ email: email.data, options: { shouldCreateUser: false } });
   if (error) return { step: 'form', error: otpError(error.message) };

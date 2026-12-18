@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentProfile, getSettings } from '@/lib/data';
 import { hasServiceRole } from '@/lib/env';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { Brand } from '@/components/ui';
+import { Brand, TestModeNote } from '@/components/ui';
 import { RegistroForm } from '@/components/auth-forms';
 import { firstName } from '@/lib/format';
 
@@ -28,6 +28,7 @@ export default async function Unirme({ searchParams }: { searchParams: Promise<{
         {referrer ? <><strong className="text-brown">{referrer}</strong> te recomendó. </> : null}
         Sumá un relleno en cada visita y el {s.visits_per_card}.º es gratis.
       </p>
+      <TestModeNote />
       <RegistroForm refCode={referrer ? refCode : undefined} next="/tarjeta" />
     </main>
   );

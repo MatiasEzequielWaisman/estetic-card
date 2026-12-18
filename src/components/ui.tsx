@@ -106,3 +106,13 @@ export function Done({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+/** Aviso del modo de prueba (ingreso sin código). Solo se muestra si TEST_LOGIN=1. */
+export function TestModeNote() {
+  if (process.env.TEST_LOGIN !== '1') return null;
+  return (
+    <p role="note" className="mb-4 rounded-2xl border border-dashed border-brown/40 bg-beige/70 px-4 py-3 text-sm">
+      <strong>Modo de prueba:</strong> entrás solo con tu email, sin código. Desactivalo antes de usar la app con clientas reales.
+    </p>
+  );
+}
