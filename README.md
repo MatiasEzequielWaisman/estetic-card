@@ -50,7 +50,19 @@ O pegá en el SQL Editor de Supabase: `supabase/migrations/20260101000000_init.s
 3. **Authentication → URL Configuration**: poné tu dominio como *Site URL*.
 4. Configurá un **SMTP propio** (Resend, Brevo, etc.). El SMTP incluido en Supabase tiene un límite muy bajo de emails por hora y no sirve para producción.
 
-### Modo de prueba (sin email)
+### Ingreso con Google (opcional)
+
+El botón "Continuar con Google" aparece en `/ingresar` y `/unirme` cuando la variable de servidor `GOOGLE_LOGIN=1` está puesta. Orden para activarlo:
+
+1. **Google Cloud Console** → proyecto → *APIs y servicios → Pantalla de consentimiento de OAuth* (tipo "Externo", con nombre de la marca y un email de contacto) → *Credenciales → Crear credenciales → ID de cliente de OAuth* (tipo "Aplicación web").
+   En *URI de redireccionamiento autorizados* poné **`https://<tu-proyecto>.supabase.co/auth/v1/callback`** (el de Supabase, no el de tu sitio).
+2. **Supabase** → *Authentication → Sign In / Providers → Google*: activalo y pegá el *Client ID* y el *Client Secret*.
+3. **Supabase** → *Authentication → URL Configuration*: en *Redirect URLs* agregá `https://<tu-sitio>/auth/callback` (y `http://localhost:3000/auth/callback` para probar en tu compu).
+4. En Vercel (o `.env.local`) poné `GOOGLE_LOGIN=1` y volvé a desplegar.
+
+Cómo funciona: la clienta elige su cuenta de Google y vuelve a `/auth/callback`, que canjea el código por la sesión. Si el email ya tenía cuenta (por código), entra a esa misma tarjeta. Si es nueva, el trigger de la base crea el perfil (rol siempre `clienta`) con el nombre de Google y pasa a `/completar`, donde pide el WhatsApp, los términos y la privacidad (obligatorios) y el cumpleaños y las promos (opcionales). Ahí también se aplica la recomendación de una amiga (enlace `/r/CÓDIGO`) con las mismas reglas que el registro por email. Hasta completar ese paso no puede usar la tarjeta.
+
+## Modo de prueba (sin email)
 
 Para probar la app sin configurar SMTP ni plantillas de email, agregá a `.env.local`:
 

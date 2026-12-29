@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTEGIDAS = ['/tarjeta', '/amigas', '/perfil', '/admin'];
+const PROTEGIDAS = ['/tarjeta', '/amigas', '/perfil', '/admin', '/completar'];
 
 /** Refresca la sesión (cookies de larga duración) y manda a /ingresar a quien no la tiene. */
 export async function updateSession(request: NextRequest) {

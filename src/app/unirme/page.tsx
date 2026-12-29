@@ -5,6 +5,8 @@ import { hasServiceRole } from '@/lib/env';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { Brand, TestModeNote } from '@/components/ui';
 import { RegistroForm } from '@/components/auth-forms';
+import { GoogleButton } from '@/components/google-button';
+import { googleLoginEnabled } from '@/lib/google';
 import { firstName } from '@/lib/format';
 
 export const metadata = { title: 'Unirme' };
@@ -29,6 +31,7 @@ export default async function Unirme({ searchParams }: { searchParams: Promise<{
         Sumá un relleno en cada visita y el {s.visits_per_card}.º es gratis.
       </p>
       <TestModeNote />
+      {googleLoginEnabled() && <GoogleButton refCode={referrer ? refCode : undefined} next="/tarjeta" intro="Con Google te pedimos solo tu WhatsApp en el paso siguiente." />}
       <RegistroForm refCode={referrer ? refCode : undefined} next="/tarjeta" />
     </main>
   );

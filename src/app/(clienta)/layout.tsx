@@ -8,6 +8,8 @@ import { HeartIcon, LashIcon, UserIcon } from '@/components/icons';
 export default async function ClientaLayout({ children }: { children: ReactNode }) {
   const [profile, s] = await Promise.all([requireProfile(), getSettings()]);
   if (profile.role === 'admin') redirect('/admin');
+  // Quien entró con Google todavía no cargó su WhatsApp ni aceptó los términos.
+  if (!profile.phone) redirect('/completar');
   return (
     <div className="mx-auto min-h-dvh max-w-md px-5 pb-28 pt-5">
       <header className="mb-5">
